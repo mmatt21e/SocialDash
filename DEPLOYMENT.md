@@ -1,5 +1,52 @@
 # Deployment
 
+## Installer
+
+`install.sh` is the supported install/update path for self-hosting. One script,
+two behaviors:
+
+- **No installation found** → installs: verifies prerequisites (git, curl,
+  openssl, Docker + compose plugin), clones the repository, generates a `.env`
+  with fresh `AUTH_SECRET` / `TOKEN_ENCRYPTION_KEY` / `POSTGRES_PASSWORD`
+  (chmod 600), builds and starts the compose stack, waits for
+  `/api/health`, and records the installed version in `.installed-version`.
+- **Installation found** → updates: backs up the database
+  (`backups/socialdash-<timestamp>.sql.gz`, newest 5 kept — the update aborts if
+  the backup fails), fast-forwards the git checkout, rebuilds images, re-runs
+  `prisma migrate deploy` via the `migrate` service, restarts, and re-checks
+  health. `.env`, Docker volumes, and backups are never touched.
+
+```bash
+# install (or update, if already installed)
+curl -fsSL https://raw.githubusercontent.com/mmatt21e/SocialDash/main/install.sh | bash
+
+# explicit commands from the install directory
+./install.sh update      # backup + pull + rebuild + migrate + restart
+./install.sh status      # version, container states, health
+./install.sh backup      # ad-hoc database backup
+./install.sh logs        # follow app logs
+./install.sh uninstall   # interactive; keeps data unless explicitly confirmed
+```
+
+Configuration (environment variables):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SOCIALDASH_HOME` | `/opt/socialdash` (root) / `~/socialdash` | Install directory |
+| `SOCIALDASH_REPO` | this repository | Git remote to install from |
+| `SOCIALDASH_REF` | remote default branch | Branch/tag/commit to install or pin updates to |
+| `SOCIALDASH_DEMO` | `true` | Demo mode + demo seed on first install |
+
+Version pinning: `SOCIALDASH_REF=v0.2.0 ./install.sh update` moves to a tag;
+without a ref, updates follow the default branch. Restoring a backup:
+
+```bash
+gunzip -c backups/<file>.sql.gz | docker compose exec -T postgres psql -U socialdash socialdash
+```
+
+The installer is idempotent and safe to re-run; it never edits application
+files or your `.env`.
+
 ## Docker Compose (reference stack)
 
 ```bash

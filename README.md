@@ -72,7 +72,25 @@ Connected Accounts page.
 Social platforms block iframe embedding (CSP/X-Frame-Options); SocialDash renders
 everything from official APIs into its own components.
 
-## Quick start (Docker)
+## Quick start — one-command installer
+
+`install.sh` handles the whole lifecycle: on a fresh machine it **installs**
+SocialDash (checks prerequisites, clones the code, generates secrets, starts the
+Docker stack, runs migrations, waits for health); if an installation already
+exists it automatically switches to **update** mode (database backup, pull new
+version, rebuild, migrate, restart — your `.env` and data are preserved).
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mmatt21e/SocialDash/main/install.sh | bash
+```
+
+or from a checkout: `./install.sh`. Re-running the same command later updates an
+existing installation. Other commands: `update`, `status`, `backup`, `logs`,
+`uninstall`, `help`. Requirements: git, curl, openssl and Docker with the
+compose plugin. See [DEPLOYMENT.md](DEPLOYMENT.md#installer) for configuration
+(`SOCIALDASH_HOME`, `SOCIALDASH_REF`, `SOCIALDASH_DEMO`, …).
+
+## Quick start (manual Docker)
 
 ```bash
 git clone <this-repo> socialdash && cd socialdash
