@@ -24,3 +24,12 @@ test-results/
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# AI assistant files — never commit these
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.claude*
+.codex/
+codex.md
+AGENTS.md
